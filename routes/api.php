@@ -19,4 +19,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/trees/{tree}', [TreeController::class, 'update']);
     Route::delete('/trees/{tree}', [TreeController::class, 'destroy']);
     Route::post('/trees/{tree}/care', [TreeController::class, 'care']);
+
+    Route::post('/trees/{tree}/harvest', [TreeController::class, 'harvest']);
 });

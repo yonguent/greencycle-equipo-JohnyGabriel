@@ -264,4 +264,107 @@ class TreeCareTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['data' => ['id', 'name', 'email'], 'token']);
     }
+
+    public function test_arbol_maduro_se_puede_cosechar_una_vez_y_rechaza_segundo_intento(): void
+    {
+        $user = User::factory()->create([
+            'green_coins' => 0,
+        ]);
+
+        $tree = new Tree;
+        $tree->user_id = $user->id;
+        $tree->name = 'Árbol Maduro';
+        $tree->level = 10;
+        $tree->progress = 0;
+        $tree->health = 100;
+        $tree->status = 'MATURE';
+        $tree->harvested_at = null;
+        $tree->save();
+
+        $primeraRespuesta = $this->actingAs($user, 'sanctum')
+            ->postJson("/api/trees/{$tree->id}/harvest");
+
+        $primeraRespuesta->assertStatus(200)
+            ->assertJsonPath('reward_coins', 10)
+            ->assertJsonPath('green_coins', 10);
+
+        $this->assertDatabaseHas('trees', [
+            'id' => $tree->id,
+            'status' => 'HARVESTED',
+        ]);
+        $this->assertNotNull($tree->fresh()->harvested_at);
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'green_coins' => 10,
+        ]);
+
+        $segundaRespuesta = $this->actingAs($user, 'sanctum')
+            ->postJson("/api/trees/{$tree->id}/harvest");
+
+        $segundaRespuesta->assertStatus(409);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'green_coins' => 10,
+        ]);
+    }
+
+    public function test_arbol_no_maduro_no_se_puede_cosechar(): void
+    {
+        $user = User::factory()->create([
+            'green_coins' => 0,
+        ]);
+
+        $activeTree = new Tree;
+        $activeTree->user_id = $user->id;
+        $activeTree->name = 'Árbol Activo';
+        $activeTree->level = 3;
+        $activeTree->progress = 1;
+        $activeTree->health = 100;
+        $activeTree->status = 'ACTIVE';
+        $activeTree->harvested_at = null;
+        $activeTree->save();
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->postJson("/api/trees/{$activeTree->id}/harvest");
+
+        $response->assertStatus(409);
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'green_coins' => 0,
+        ]);
+    }
+
+    public function test_usuario_no_puede_cosechar_arbol_de_otro_usuario(): void
+    {
+        $owner = User::factory()->create([
+            'green_coins' => 0,
+        ]);
+        $otherUser = User::factory()->create([
+            'green_coins' => 0,
+        ]);
+
+        $tree = new Tree;
+        $tree->user_id = $owner->id;
+        $tree->name = 'Árbol Ajeno';
+        $tree->level = 10;
+        $tree->progress = 0;
+        $tree->health = 100;
+        $tree->status = 'MATURE';
+        $tree->harvested_at = null;
+        $tree->save();
+
+        $response = $this->actingAs($otherUser, 'sanctum')
+            ->postJson("/api/trees/{$tree->id}/harvest");
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('trees', [
+            'id' => $tree->id,
+            'status' => 'MATURE',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'id' => $otherUser->id,
+            'green_coins' => 0,
+        ]);
+    }
 }
