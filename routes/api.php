@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ShopController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\TreeController;
 use Illuminate\Http\Request;
@@ -21,4 +22,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/trees/{tree}/care', [TreeController::class, 'care']);
 
     Route::post('/trees/{tree}/harvest', [TreeController::class, 'harvest']);
+
+    Route::get('/shop/items', [ShopController::class, 'items']);
+    Route::post('/shop/items/{item}/buy', [ShopController::class, 'buy']);
+    Route::get('/inventory', [ShopController::class, 'inventory']);
+    Route::post('/inventory/{item}/use', [ShopController::class, 'useItem']);
 });
