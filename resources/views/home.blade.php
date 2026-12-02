@@ -15,6 +15,8 @@
             Desarrollo backend con Laravel
         </h1>
 
+        <p>GreenCycle - Equipo John y Gabriel</p>
+
         <p class="hero__description">
             Esta aplicación servirá como punto de partida para aprender arquitectura MVC,
             Blade, Eloquent, validación, pruebas, control de versiones y despliegue.
