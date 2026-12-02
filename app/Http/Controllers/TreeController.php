@@ -104,4 +104,44 @@ class TreeController extends Controller
             ], 200);
         });
     }
+
+    public function harvest(Request $request, Tree $tree)
+    {
+        if ((int) $tree->user_id !== (int) $request->user()->id) {
+            return response()->json([
+                'error' => 'No tienes permiso para cosechar este árbol.',
+            ], 403);
+        }
+
+        return DB::transaction(function () use ($request, $tree) {
+            $tree = Tree::whereKey($tree->id)->lockForUpdate()->firstOrFail();
+
+            if ($tree->status !== 'MATURE' || $tree->harvested_at !== null) {
+                return response()->json([
+                    'error' => 'Solo se puede cosechar un árbol en estado MATURE que no haya sido cosechado antes.',
+                ], 409);
+            }
+
+            $user = $request->user()->newQuery()
+                ->whereKey($request->user()->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $reward = 10;
+
+            $tree->status = 'HARVESTED';
+            $tree->harvested_at = now();
+            $tree->save();
+
+            $user->green_coins = (int) $user->green_coins + $reward;
+            $user->save();
+
+            return response()->json([
+                'message' => 'Árbol cosechado con éxito.',
+                'reward_coins' => $reward,
+                'green_coins' => (int) $user->green_coins,
+                'tree' => new TreeResource($tree),
+            ], 200);
+        });
+    }
 }
