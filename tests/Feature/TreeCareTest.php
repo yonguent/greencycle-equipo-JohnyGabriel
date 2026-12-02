@@ -15,16 +15,16 @@ class TreeCareTest extends TestCase
     public function test_cuidado_exitoso(): void
     {
         $user = User::factory()->create();
-        
+
         $tree = Tree::forceCreate([
-            'user_id'  => $user->id,
-            'name'     => 'Roble',
-            'health'   => 50,
-            'level'    => 0,
+            'user_id' => $user->id,
+            'name' => 'Roble',
+            'health' => 50,
+            'level' => 0,
             'progress' => 0,
-            'status'   => 'ACTIVE'
+            'status' => 'ACTIVE',
         ]);
-        
+
         Sanctum::actingAs($user);
 
         $response = $this->postJson("/api/trees/{$tree->id}/care");
@@ -43,18 +43,16 @@ class TreeCareTest extends TestCase
         $this->assertNotNull($tree->last_cared_at);
     }
 
-
-
     public function test_bloqueo_por_cooldown(): void
     {
         $user = User::factory()->create();
         $tree = Tree::forceCreate([
-            'user_id'  => $user->id,
-            'name'     => 'Roble',
-            'health'   => 50,
-            'level'    => 0,
+            'user_id' => $user->id,
+            'name' => 'Roble',
+            'health' => 50,
+            'level' => 0,
             'progress' => 0,
-            'status'   => 'ACTIVE'
+            'status' => 'ACTIVE',
         ]);
         Sanctum::actingAs($user);
 
@@ -67,19 +65,17 @@ class TreeCareTest extends TestCase
         $this->assertSame(1, $tree->fresh()->progress);
     }
 
-
-
     public function test_ascenso_de_nivel(): void
     {
         $user = User::factory()->create();
         $tree = Tree::forceCreate([
-            'user_id'  => $user->id,
-            'name'     => 'Roble',
-            'health'   => 50,
-            'level'    => 0,
+            'user_id' => $user->id,
+            'name' => 'Roble',
+            'health' => 50,
+            'level' => 0,
             'progress' => 0,
-            'status'   => 'ACTIVE'
-        ]);        
+            'status' => 'ACTIVE',
+        ]);
         Sanctum::actingAs($user);
 
         for ($i = 0; $i < 5; $i++) {
@@ -93,19 +89,17 @@ class TreeCareTest extends TestCase
         $this->assertSame(0, $tree->progress);
     }
 
-
-
     public function test_evolucion_estado_mature(): void
     {
         $user = User::factory()->create();
 
         $tree = Tree::forceCreate([
-            'user_id'  => $user->id,
-            'name'     => 'Roble',
-            'health'   => 50,
-            'level'    => 9,
+            'user_id' => $user->id,
+            'name' => 'Roble',
+            'health' => 50,
+            'level' => 9,
             'progress' => 4,
-            'status'   => 'ACTIVE'
+            'status' => 'ACTIVE',
         ]);
         Sanctum::actingAs($user);
 
@@ -117,21 +111,19 @@ class TreeCareTest extends TestCase
         $this->assertSame(10, $tree->level);
         $this->assertSame('MATURE', $tree->status);
     }
-    
-
 
     public function test_bloqueo_cuidado_arbol_ajeno(): void
     {
         $owner = User::factory()->create();
         $intruder = User::factory()->create();
         $tree = Tree::forceCreate([
-            'user_id'  => $owner->id,
-            'name'     => 'Roble',
-            'health'   => 50,
-            'level'    => 0,
+            'user_id' => $owner->id,
+            'name' => 'Roble',
+            'health' => 50,
+            'level' => 0,
             'progress' => 0,
-            'status'   => 'ACTIVE'
-        ]); 
+            'status' => 'ACTIVE',
+        ]);
         Sanctum::actingAs($intruder);
 
         $this->postJson("/api/trees/{$tree->id}/care")->assertForbidden();
@@ -139,20 +131,18 @@ class TreeCareTest extends TestCase
         $this->assertSame(0, $tree->fresh()->progress);
     }
 
-
-
-        public function test_index_listar_solo_los_arboles_del_usuario(): void
+    public function test_index_listar_solo_los_arboles_del_usuario(): void
     {
         $user = User::factory()->create();
         $other = User::factory()->create();
 
         $mine = Tree::forceCreate([
             'user_id' => $user->id,
-            'name'    => 'Mio',
+            'name' => 'Mio',
         ]);
         Tree::forceCreate([
             'user_id' => $other->id,
-            'name'    => 'Ajeno',
+            'name' => 'Ajeno',
         ]);
         Sanctum::actingAs($user);
 
@@ -162,22 +152,18 @@ class TreeCareTest extends TestCase
             ->assertJsonPath('data.0.id', $mine->id);
     }
 
-
-
     public function test_bloquear_vista_de_arbol_ajeno(): void
     {
         $owner = User::factory()->create();
         $intruder = User::factory()->create();
         $tree = Tree::forceCreate([
             'user_id' => $owner->id,
-            'name'    => 'Roble',
+            'name' => 'Roble',
         ]);
         Sanctum::actingAs($intruder);
 
         $this->getJson("/api/trees/{$tree->id}")->assertForbidden();
     }
-
-
 
     public function test_no_se_puede_borrar_el_arbol_de_otro_usuario(): void
     {
@@ -185,7 +171,7 @@ class TreeCareTest extends TestCase
         $intruder = User::factory()->create();
         $tree = Tree::forceCreate([
             'user_id' => $owner->id,
-            'name'    => 'Roble',
+            'name' => 'Roble',
         ]);
         Sanctum::actingAs($intruder);
 
@@ -194,15 +180,13 @@ class TreeCareTest extends TestCase
         $this->assertDatabaseHas('trees', ['id' => $tree->id]);
     }
 
-
-
     public function test_la_salud_no_supera_100(): void
     {
         $user = User::factory()->create();
         $tree = Tree::forceCreate([
             'user_id' => $user->id,
-            'name'    => 'Roble',
-            'health'  => 90,
+            'name' => 'Roble',
+            'health' => 90,
         ]);
         Sanctum::actingAs($user);
 
@@ -211,14 +195,12 @@ class TreeCareTest extends TestCase
             ->assertJsonPath('tree.health', 100);
     }
 
-
-
     public function test_cooldown_no_modifica_ningun_dato(): void
     {
         $user = User::factory()->create();
         $tree = Tree::forceCreate([
             'user_id' => $user->id,
-            'name'    => 'Roble',
+            'name' => 'Roble',
         ]);
         Sanctum::actingAs($user);
 
@@ -238,9 +220,9 @@ class TreeCareTest extends TestCase
         foreach (['DEAD', 'MATURE'] as $status) {
             $tree = Tree::forceCreate([
                 'user_id' => $user->id,
-                'name'    => 'Roble',
-                'level'   => 10,
-                'status'  => $status,
+                'name' => 'Roble',
+                'level' => 10,
+                'status' => $status,
             ]);
             $antes = $tree->fresh()->toArray();
 
@@ -252,8 +234,6 @@ class TreeCareTest extends TestCase
         }
     }
 
-    
-    
     public function test_al_plantar_un_arbol_se_devuelven_los_valores_por_defecto(): void
     {
         $user = User::factory()->create();
@@ -268,22 +248,8 @@ class TreeCareTest extends TestCase
             ->assertJsonPath('data.next_care_at', null);
     }
 
-
-
     public function test_peticion_sin_token_devuelve_401_aunque_no_pida_json(): void
     {
         $this->get('/api/trees')->assertUnauthorized();
     }
-
 }
-
-
-
-
-
-
-
-
-
-
-    

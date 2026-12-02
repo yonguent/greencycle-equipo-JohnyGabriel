@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Tree;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class TreePolicy
 {
@@ -21,7 +20,7 @@ class TreePolicy
      */
     public function view(User $user, Tree $tree): bool
     {
-        return $user->id === $tree->user_id; 
+        return $user->id === $tree->user_id;
     }
 
     /**
@@ -45,7 +44,7 @@ class TreePolicy
      */
     public function delete(User $user, Tree $tree): bool
     {
-    return $user->id === $tree->user_id;
+        return $user->id === $tree->user_id;
     }
 
     /**
@@ -64,11 +63,11 @@ class TreePolicy
         return false;
     }
 
-        /**
+    /**
      * Determine whether the user can care for the tree.
      */
     public function care(User $user, Tree $tree): bool
     {
-        return $user->id === $tree->user_id;//devuelve true si el usuario es el propietario del árbol, de lo contrario devuelve false
+        return $user->id === $tree->user_id; // devuelve true si el usuario es el propietario del árbol, de lo contrario devuelve false
     }
 }
