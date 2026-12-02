@@ -252,4 +252,16 @@ class TreeCareTest extends TestCase
     {
         $this->get('/api/trees')->assertUnauthorized();
     }
+
+    public function test_la_cuenta_demo_puede_iniciar_sesion(): void
+    {
+        $this->seed();
+
+        $this->postJson('/api/login', [
+            'email' => 'demo@greencycle.test',
+            'password' => 'Demo12345!',
+        ])
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['id', 'name', 'email'], 'token']);
+    }
 }

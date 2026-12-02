@@ -15,11 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Cuenta demo para evaluar la aplicación.
+        // updateOrCreate evita duplicados si el seeder se ejecuta más de una vez.
+        User::updateOrCreate(
+            ['email' => 'demo@greencycle.test'],
+            [
+                'name' => 'Cuenta Demo',
+                'password' => 'Demo12345!',
+            ]
+        );
+
     }
 }
